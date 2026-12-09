@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SahiNahi — India's Movie & OTT Review Scores</title>
+<meta name="description" content="SahiNahi aggregates reviews of Indian films and OTT series. Every review is Sahi (fresh) or Nahi (rotten); a title's score is the percentage of Sahi reviews.">
+<style>
+:root{--saffron:#f4841c;--saffron-d:#d96c0a;--green:#1a7f4b;--red:#c0392b;--ink:#1c1c22;--muted:#6b6b76;--bg:#faf7f2;--card:#fff;--line:#e8e2d8;--gold:#e8a812}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+a{color:inherit;text-decoration:none}
+header{background:var(--ink);color:#fff;position:sticky;top:0;z-index:50;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.hwrap{max-width:1200px;margin:auto;padding:12px 16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.logo{font-size:26px;font-weight:900;letter-spacing:-.5px}.logo .s{color:var(--saffron)}.logo .n{color:#7dd79b}
+.tag{font-size:12px;color:#cfcfd6}
+.hsearch{flex:1;min-width:180px}.hsearch input{width:100%;padding:9px 12px;border-radius:8px;border:0;font-size:15px}
+.hbtns{display:flex;gap:8px;align-items:center}
+.btn{background:var(--saffron);color:#fff;border:0;padding:9px 16px;border-radius:8px;font-weight:700;cursor:pointer;font-size:14px}
+.btn:hover{background:var(--saffron-d)}.btn.ghost{background:transparent;border:1px solid #555;color:#fff}.btn.green{background:var(--green)}.btn.red{background:var(--red)}.btn.small{padding:6px 12px;font-size:13px}.btn:disabled{opacity:.5;cursor:not-allowed}
+main{max-width:1200px;margin:auto;padding:20px 16px 60px}
+.hero{background:linear-gradient(120deg,#2b1603,#7a3c05 55%,#0d4d2a);color:#fff;border-radius:14px;padding:28px 24px;margin-bottom:22px}
+.hero h1{font-size:30px;margin-bottom:8px}.hero p{max-width:760px;color:#f3e9dc}
+.legend{display:flex;gap:18px;flex-wrap:wrap;margin-top:14px;font-size:14px}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+h2.sec{font-size:22px;margin:26px 0 12px;display:flex;align-items:center;gap:10px}
+h2.sec small{font-size:13px;color:var(--muted);font-weight:400}
+.filters{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:8px}
+.filters label{font-size:12px;font-weight:700;color:var(--muted);display:block;margin-bottom:4px}
+.filters select,.filters input[type=text]{padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:14px;background:#fff}
+.chk{display:flex;gap:6px;align-items:center;font-size:14px;padding-bottom:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+.rowscroll{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(200px,220px);gap:16px;overflow-x:auto;padding-bottom:8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;transition:transform .12s,box-shadow .12s}
+.card:hover{transform:translateY(-3px);box-shadow:0 8px 22px rgba(0,0,0,.12)}
+.poster{height:150px;display:flex;flex-direction:column;justify-content:flex-end;padding:12px;color:#fff;position:relative}
+.poster .pt{font-size:21px;font-weight:900;line-height:1.15;text-shadow:0 2px 6px rgba(0,0,0,.5)}
+.poster .py{font-size:13px;opacity:.92}
+.badge-cert{position:absolute;top:10px;right:10px;background:var(--gold);color:#3a2a00;font-size:11px;font-weight:900;padding:4px 8px;border-radius:20px;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.cbody{padding:12px;display:flex;flex-direction:column;gap:6px;flex:1}
+.meta{font-size:12.5px;color:var(--muted)}
+.scores{display:flex;gap:12px;margin-top:auto}
+.score{flex:1;background:#f6f1e8;border-radius:8px;padding:7px 9px;text-align:center}
+.score b{font-size:19px;display:block}.score span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+.sahi-c{color:var(--green)}.nahi-c{color:var(--red)}
+.bar{height:7px;background:#f0d9d5;border-radius:5px;overflow:hidden;margin-top:2px}.bar i{display:block;height:100%;background:var(--green)}
+.detail{display:grid;grid-template-columns:300px 1fr;gap:26px}
+.dposter{height:360px;border-radius:14px;display:flex;flex-direction:column;justify-content:flex-end;padding:20px;color:#fff;position:relative}
+.dposter .pt{font-size:32px;font-weight:900;line-height:1.1;text-shadow:0 2px 8px rgba(0,0,0,.5)}
+.bigscores{display:flex;gap:16px;flex-wrap:wrap;margin:16px 0}
+.bigscore{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 22px;text-align:center;min-width:170px}
+.bigscore b{font-size:42px;display:block;line-height:1}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-top:18px}
+.review{border-bottom:1px solid var(--line);padding:12px 0}.review:last-child{border-bottom:0}
+.verdict{font-size:12px;font-weight:900;padding:3px 9px;border-radius:20px;color:#fff}
+.verdict.sahi{background:var(--green)}.verdict.nahi{background:var(--red)}
+.ratebtns{display:flex;gap:10px;margin:10px 0}
+textarea,input[type=text],input[type=password],input[type=email]{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;font-size:15px;font-family:inherit}
+.formbox{max-width:420px;margin:30px auto;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:26px}
+.formbox h2{margin-bottom:14px}.formbox label{font-size:13px;font-weight:700;color:var(--muted);display:block;margin:12px 0 4px}
+.err{color:var(--red);font-size:14px;margin-top:10px;min-height:20px}.ok{color:var(--green);font-size:14px;margin-top:10px}
+.pill{display:inline-block;background:#f6f1e8;border:1px solid var(--line);border-radius:20px;padding:3px 11px;font-size:12.5px;margin:2px 4px 2px 0}
+footer{background:var(--ink);color:#bdbdc6;padding:26px 16px;text-align:center;font-size:13.5px}
+.empty{padding:34px;text-align:center;color:var(--muted);background:var(--card);border:1px dashed var(--line);border-radius:12px}
+.back{font-weight:700;color:var(--saffron-d)}
+@media(max-width:760px){.detail{grid-template-columns:1fr}.dposter{height:250px}.hero h1{font-size:24px}.grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}.bigscore{min-width:140px;flex:1}}
+</style>
+</head>
+<body>
+<header><div class="hwrap">
+  <div><a href="#/" class="logo"><span class="s">Sahi</span><span class="n">Nahi</span></a><div class="tag">India's fresh-or-rotten score for film &amp; OTT</div></div>
+  <div class="hsearch"><input id="hq" type="text" placeholder="Search titles, actors, directors…" aria-label="Search"></div>
+  <div class="hbtns" id="authArea"></div>
+</div></header>
+<main id="app"></main>
+<footer>SahiNahi — every review is <b style="color:#7dd79b">Sahi</b> (fresh) or <b style="color:#ff9a8a">Nahi</b> (rotten). A title's score is the % of Sahi reviews. Certified Sahi = Critics ≥ 85% and Audience ≥ 80%.<br>Seed catalog of 20 real Indian films &amp; OTT series. Posters are generated placeholders. Demo build — accounts &amp; ratings are stored locally in your browser.</footer>
+
+<script>
+"use strict";
+/* ---------- Seed catalog: 20 real Indian titles ---------- */
+/* critics = preset Critics Sahi % ; audSahi/audTotal = seed audience votes ; criticReviews = sample aggregated critic verdicts */
+const TITLES=[
+{id:"dangal",title:"Dangal",year:2016,type:"Movie",language:"Hindi",genres:["Drama","Sport"],director:"Nitesh Tiwari",cast:["Aamir Khan","Fatima Sana Shaikh","Sanya Malhotra","Sakshi Tanwar"],release:"2016-12-23",runtime:"2h 41m",synopsis:"Former wrestler Mahavir Singh Phogat trains his daughters Geeta and Babita to become world-class wrestlers, defying social stigma in rural Haryana.",critics:96,audSahi:912,audTotal:1000,criticReviews:[{by:"Meera Krishnan, Mumbai Film Journal",v:"sahi",t:"A rousing, superbly acted sports drama that earns every tear."},{by:"Arjun Malhotra, Delhi Screen Weekly",v:"sahi",t:"Aamir Khan disappears into the role; the wrestling bouts are electric."},{by:"Kavita Rao, Southern Cinema Review",v:"sahi",t:"Formulaic in places, but its heart and craft are undeniable."}],hue:28},
+{id:"3-idiots",title:"3 Idiots",year:2009,type:"Movie",language:"Hindi",genres:["Comedy","Drama"],director:"Rajkumar Hirani",cast:["Aamir Khan","Kareena Kapoor","R. Madhavan","Sharman Joshi"],release:"2009-12-25",runtime:"2h 50m",synopsis:"Three engineering students question a rigid education system while searching, years later, for their free-spirited friend Rancho.",critics:100,audSahi:940,audTotal:1000,criticReviews:[{by:"Rohan Bhatt, Bollywood Beat",v:"sahi",t:"Hirani balances belly laughs with a genuine critique of rote learning."},{by:"Priya Nair, The Cinema Post",v:"sahi",t:"The rare mainstream comedy that is also quietly radical."}],hue:200},
+{id:"rrr",title:"RRR",year:2022,type:"Movie",language:"Telugu",genres:["Action","Drama"],director:"S. S. Rajamouli",cast:["N. T. Rama Rao Jr.","Ram Charan","Alia Bhatt","Ajay Devgn"],release:"2022-03-25",runtime:"3h 7m",synopsis:"In 1920s British India, revolutionary Alluri Sitarama Raju and tribal leader Komaram Bheem form a fierce friendship that turns into a legendary uprising.",critics:95,audSahi:925,audTotal:1000,criticReviews:[{by:"Vikram Reddy, Deccan Film Critic",v:"sahi",t:"Maximalist spectacle with real emotional fire — Rajamouli at full throttle."},{by:"Sana Sheikh, OTT & Screen",v:"sahi",t:"Naatu Naatu alone justifies the ticket; the bromance seals it."}],hue:12},
+{id:"kgf2",title:"KGF: Chapter 2",year:2022,type:"Movie",language:"Kannada",genres:["Action","Thriller"],director:"Prashanth Neel",cast:["Yash","Sanjay Dutt","Raveena Tandon","Srinidhi Shetty"],release:"2022-04-14",runtime:"2h 48m",synopsis:"Rocky, now ruler of the Kolar Gold Fields, faces the government, rival gangs and the ruthless Adheera to hold his empire.",critics:82,audSahi:860,audTotal:1000,criticReviews:[{by:"Nikhil Kamath, Bengaluru Screen",v:"sahi",t:"Relentless, loud and utterly committed to its myth-making."},{by:"Divya Menon, Southern Cinema Review",v:"nahi",t:"Style overwhelms story; the second half repeats itself."}],hue:45},
+{id:"pathaan",title:"Pathaan",year:2023,type:"Movie",language:"Hindi",genres:["Action","Thriller"],director:"Siddharth Anand",cast:["Shah Rukh Khan","Deepika Padukone","John Abraham"],release:"2023-01-25",runtime:"2h 26m",synopsis:"Exiled RAW agent Pathaan races to stop mercenary Jim from unleashing a deadly virus on India.",critics:74,audSahi:780,audTotal:1000,criticReviews:[{by:"Rohan Bhatt, Bollywood Beat",v:"sahi",t:"A slick star vehicle; SRK's comeback charisma carries the set pieces."},{by:"Meera Krishnan, Mumbai Film Journal",v:"nahi",t:"Glossy but hollow — the plot is a clothesline for stunts."}],hue:350},
+{id:"jawan",title:"Jawan",year:2023,type:"Movie",language:"Hindi",genres:["Action","Thriller"],director:"Atlee",cast:["Shah Rukh Khan","Nayanthara","Vijay Sethupathi"],release:"2023-09-07",runtime:"2h 49m",synopsis:"A jailer hijacks a Mumbai metro to expose corruption, setting off a cat-and-mouse game that uncovers a decades-old injustice.",critics:79,audSahi:820,audTotal:1000,criticReviews:[{by:"Arjun Malhotra, Delhi Screen Weekly",v:"sahi",t:"Mass cinema with a social conscience and a star in full command."},{by:"Kavita Rao, Southern Cinema Review",v:"sahi",t:"Atlee's maximalism works; the interval block is a knockout."}],hue:160},
+{id:"animal",title:"Animal",year:2023,type:"Movie",language:"Hindi",genres:["Action","Drama"],director:"Sandeep Reddy Vanga",cast:["Ranbir Kapoor","Rashmika Mandanna","Anil Kapoor","Bobby Deol"],release:"2023-12-01",runtime:"3h 21m",synopsis:"A son's obsessive love for his distant father spirals into a violent rampage after an attempt on the father's life.",critics:67,audSahi:720,audTotal:1000,criticReviews:[{by:"Priya Nair, The Cinema Post",v:"nahi",t:"Ranbir is magnetic, but the film wallows in its own toxicity."},{by:"Vikram Reddy, Deccan Film Critic",v:"sahi",t:"A feral, divisive epic — impossible to look away from."}],hue:0},
+{id:"12th-fail",title:"12th Fail",year:2023,type:"Movie",language:"Hindi",genres:["Drama"],director:"Vidhu Vinod Chopra",cast:["Vikrant Massey","Medha Shankar","Anant V. Joshi"],release:"2023-10-27",runtime:"2h 27m",synopsis:"Manoj Kumar Sharma, who failed his 12th-grade exams, fights poverty and self-doubt to clear the UPSC civil services examination.",critics:97,audSahi:950,audTotal:1000,criticReviews:[{by:"Meera Krishnan, Mumbai Film Journal",v:"sahi",t:"The year's most quietly devastating triumph — Massey is superb."},{by:"Sana Sheikh, OTT & Screen",v:"sahi",t:"Restart. A film that believes in its audience completely."}],hue:95},
+{id:"manjummel-boys",title:"Manjummel Boys",year:2024,type:"Movie",language:"Malayalam",genres:["Thriller","Drama"],director:"Chidambaram",cast:["Soubin Shahir","Jean Paul Lal","Sreenath Bhasi"],release:"2024-02-22",runtime:"2h 15m",synopsis:"A group of friends on a trip to Kodaikanal must rescue one of their own who falls into the forbidden Guna Caves.",critics:93,audSahi:930,audTotal:1000,criticReviews:[{by:"Divya Menon, Southern Cinema Review",v:"sahi",t:"A survival thriller with a beating heart — Malayalam cinema's finest hour."},{by:"Nikhil Kamath, Bengaluru Screen",v:"sahi",t:"The cave sequences are masterfully sustained tension."}],hue:190},
+{id:"premalu",title:"Premalu",year:2024,type:"Movie",language:"Malayalam",genres:["Comedy","Romance"],director:"Girish A. D.",cast:["Naslen K. Gafoor","Mamitha Baiju","Shyam Mohan"],release:"2024-02-09",runtime:"2h 36m",synopsis:"Sachin moves to Hyderabad for a GATE course and falls for Reenu, sparking a breezy, chaotic young romance.",critics:88,audSahi:890,audTotal:1000,criticReviews:[{by:"Kavita Rao, Southern Cinema Review",v:"sahi",t:"Effortlessly funny and disarmingly sweet."},{by:"Rohan Bhatt, Bollywood Beat",v:"sahi",t:"A rom-com that actually understands its generation."}],hue:320},
+{id:"kantara",title:"Kantara",year:2022,type:"Movie",language:"Kannada",genres:["Action","Thriller"],director:"Rishab Shetty",cast:["Rishab Shetty","Sapthami Gowda","Kishore"],release:"2022-09-30",runtime:"2h 28m",synopsis:"In a coastal Karnataka village, a Kambala champion clashes with a forest officer as an ancient divine ritual and land dispute collide.",critics:90,audSahi:910,audTotal:1000,criticReviews:[{by:"Nikhil Kamath, Bengaluru Screen",v:"sahi",t:"The climax is transcendent — folklore and fury in perfect sync."},{by:"Divya Menon, Southern Cinema Review",v:"sahi",t:"Shetty's performance is possessed, in every sense."}],hue:130},
+{id:"vikram",title:"Vikram",year:2022,type:"Movie",language:"Tamil",genres:["Action","Thriller"],director:"Lokesh Kanagaraj",cast:["Kamal Haasan","Fahadh Faasil","Vijay Sethupathi"],release:"2022-06-03",runtime:"2h 54m",synopsis:"A black-ops agent investigates a series of murders linked to a drug cartel, uncovering a ghost from his past.",critics:91,audSahi:900,audTotal:1000,criticReviews:[{by:"Kavita Rao, Southern Cinema Review",v:"sahi",t:"Lokesh's universe peaks here — Kamal Haasan is electric."},{by:"Arjun Malhotra, Delhi Screen Weekly",v:"sahi",t:"A franchise film that plays like a standalone masterclass."}],hue:260},
+{id:"ponniyin-selvan-1",title:"Ponniyin Selvan: Part One",year:2022,type:"Movie",language:"Tamil",genres:["Drama","Action"],director:"Mani Ratnam",cast:["Vikram","Aishwarya Rai Bachchan","Karthi","Trisha"],release:"2022-09-30",runtime:"2h 47m",synopsis:"In the 10th-century Chola empire, prince Arulmozhi Varman's journey home is shadowed by conspiracy, spies and a vengeful queen.",critics:87,audSahi:840,audTotal:1000,criticReviews:[{by:"Priya Nair, The Cinema Post",v:"sahi",t:"Mani Ratnam's magnum opus — ravishing and surprisingly intimate."},{by:"Vikram Reddy, Deccan Film Critic",v:"sahi",t:"Dense with characters, but the world-building is gorgeous."}],hue:40},
+{id:"kashmir-files",title:"The Kashmir Files",year:2022,type:"Movie",language:"Hindi",genres:["Drama","Thriller"],director:"Vivek Agnihotri",cast:["Anupam Kher","Mithun Chakraborty","Darshan Kumaar","Pallavi Joshi"],release:"2022-03-11",runtime:"2h 50m",synopsis:"A student investigates the exodus of Kashmiri Pandits in 1990 after his grandfather's death reveals buried family history.",critics:56,audSahi:690,audTotal:1000,criticReviews:[{by:"Meera Krishnan, Mumbai Film Journal",v:"nahi",t:"Powerful subject, polemical treatment — subtlety is not on the menu."},{by:"Rohan Bhatt, Bollywood Beat",v:"sahi",t:"Anupam Kher's performance anchors a film that clearly moved audiences."}],hue:220},
+{id:"pushpa",title:"Pushpa: The Rise",year:2021,type:"Movie",language:"Telugu",genres:["Action","Drama"],director:"Sukumar",cast:["Allu Arjun","Rashmika Mandanna","Fahadh Faasil"],release:"2021-12-17",runtime:"2h 59m",synopsis:"A daily-wage labourer rises through the red sandalwood smuggling syndicate in the Seshachalam forests, defying every hierarchy.",critics:78,audSahi:850,audTotal:1000,criticReviews:[{by:"Vikram Reddy, Deccan Film Critic",v:"sahi",t:"Allu Arjun's swagger is the whole show — and it works."},{by:"Sana Sheikh, OTT & Screen",v:"sahi",t:"Raw, rooted and wildly entertaining."}],hue:80},
+{id:"baahubali2",title:"Baahubali 2: The Conclusion",year:2017,type:"Movie",language:"Telugu",genres:["Action","Drama"],director:"S. S. Rajamouli",cast:["Prabhas","Rana Daggubati","Anushka Shetty","Ramya Krishnan"],release:"2017-04-28",runtime:"2h 47m",synopsis:"Shivudu learns why Kattappa killed Baahubali and sets out to reclaim the throne of Mahishmati from Bhallaladeva.",critics:89,audSahi:920,audTotal:1000,criticReviews:[{by:"Arjun Malhotra, Delhi Screen Weekly",v:"sahi",t:"Indian blockbuster cinema's defining spectacle."},{by:"Priya Nair, The Cinema Post",v:"sahi",t:"The coronation and war sequences remain unmatched in scale."}],hue:55},
+{id:"pather-panchali",title:"Pather Panchali",year:1955,type:"Movie",language:"Bengali",genres:["Drama"],director:"Satyajit Ray",cast:["Kanu Banerjee","Karuna Banerjee","Subir Banerjee","Uma Das Gupta"],release:"1955-08-26",runtime:"2h 5m",synopsis:"Young Apu grows up in a poor Bengali village, discovering wonder and loss in Satyajit Ray's landmark debut.",critics:98,audSahi:940,audTotal:1000,criticReviews:[{by:"Meera Krishnan, Mumbai Film Journal",v:"sahi",t:"The film that put Indian cinema on the world map — still luminous."},{by:"Kavita Rao, Southern Cinema Review",v:"sahi",t:"Every frame aches with life. A permanent masterpiece."}],hue:150},
+{id:"sairat",title:"Sairat",year:2016,type:"Movie",language:"Marathi",genres:["Romance","Drama"],director:"Nagraj Manjule",cast:["Rinku Rajguru","Akash Thosar"],release:"2016-04-29",runtime:"2h 54m",synopsis:"Archi, a politician's daughter, and Parshya, a fisherman's son, fall in love across caste lines in rural Maharashtra — with devastating consequences.",critics:94,audSahi:920,audTotal:1000,criticReviews:[{by:"Divya Menon, Southern Cinema Review",v:"sahi",t:"A love story that turns into a gut-punch about caste India."},{by:"Nikhil Kamath, Bengaluru Screen",v:"sahi",t:"Rajguru is a revelation; the final shot is unforgettable."}],hue:300},
+{id:"sacred-games",title:"Sacred Games",year:2018,type:"Series",language:"Hindi",genres:["Crime","Thriller"],director:"Vikramaditya Motwane, Anurag Kashyap",cast:["Saif Ali Khan","Nawazuddin Siddiqui","Radhika Apte"],release:"2018-07-06",runtime:"2 Seasons · Netflix",synopsis:"Mumbai cop Sartaj Singh receives a call from gangster Ganesh Gaitonde, who gives him 25 days to save the city.",critics:92,audSahi:900,audTotal:1000,criticReviews:[{by:"Sana Sheikh, OTT & Screen",v:"sahi",t:"The series that proved Indian streaming could play in the big leagues."},{by:"Arjun Malhotra, Delhi Screen Weekly",v:"sahi",t:"Nawazuddin's Gaitonde is an all-time great TV villain."}],hue:275},
+{id:"paatal-lok",title:"Paatal Lok",year:2020,type:"Series",language:"Hindi",genres:["Crime","Drama"],director:"Avinash Arun, Prosit Roy",cast:["Jaideep Ahlawat","Neeraj Kabi","Gul Panag","Ishwak Singh"],release:"2020-05-15",runtime:"2 Seasons · Prime Video",synopsis:"Washed-up cop Hathi Ram Chaudhary investigates an assassination attempt on a journalist and descends into India's dark underbelly.",critics:95,audSahi:930,audTotal:1000,criticReviews:[{by:"Priya Nair, The Cinema Post",v:"sahi",t:"Jaideep Ahlawat gives the performance of the streaming era."},{by:"Meera Krishnan, Mumbai Film Journal",v:"sahi",t:"Gritty, humane and flawlessly written."}],hue:240}
+];
+const CERT_CRITICS=85, CERT_AUD=80;
+/* ---------- Storage ---------- */
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){localStorage.setItem(k,JSON.stringify(v))}};
+function users(){return LS.get("sahinahi_users",{})}
+function session(){return LS.get("sahinahi_session",null)}
+function ratings(){return LS.get("sahinahi_ratings",{})} /* {titleId:{username:{v:'sahi'|'nahi',text,ts}}} */
+function audience(t){const r=ratings()[t.id]||{};let s=t.audSahi,tot=t.audTotal;Object.values(r).forEach(x=>{tot++;if(x.v==="sahi")s++});return{score:Math.round(s/tot*100),sahi:s,total:tot}}
+function certified(t){return t.critics>=CERT_CRITICS&&audience(t).score>=CERT_AUD}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function fmtDate(d){return new Date(d+"T00:00:00").toLocaleDateString("en-IN",{day:"numeric",month:"long",year:"numeric"})}
+function posterStyle(t){return `background:linear-gradient(150deg,hsl(${t.hue},72%,38%),hsl(${(t.hue+50)%360},68%,20%))`}
+function scoreBlock(t){const a=audience(t);return `<div class="scores"><div class="score"><b class="${t.critics>=60?"sahi-c":"nahi-c"}">${t.critics}%</b><span>Critics Sahi</span><div class="bar"><i style="width:${t.critics}%"></i></div></div><div class="score"><b class="${a.score>=60?"sahi-c":"nahi-c"}">${a.score}%</b><span>Audience Sahi</span><div class="bar"><i style="width:${a.score}%"></i></div></div></div>`}
+function card(t){return `<a class="card" href="#/title/${t.id}"><div class="poster" style="${posterStyle(t)}">${certified(t)?'<span class="badge-cert">★ CERTIFIED SAHI</span>':""}<div class="pt">${esc(t.title)}</div><div class="py">${t.year} · ${esc(t.language)} · ${esc(t.type)}</div></div><div class="cbody"><div class="meta">${esc(t.genres.join(" · "))} · ${fmtDate(t.release)}</div><div class="meta">Dir. ${esc(t.director)}</div>${scoreBlock(t)}</div></a>`}
+/* ---------- Views ---------- */
+let F={q:"",lang:"",genre:"",type:"",cert:false,sort:"trending"};
+function filtered(){let list=TITLES.filter(t=>{
+ if(F.q){const q=F.q.toLowerCase();const hay=(t.title+" "+t.director+" "+t.cast.join(" ")+" "+t.language+" "+t.genres.join(" ")).toLowerCase();if(!hay.includes(q))return false}
+ if(F.lang&&t.language!==F.lang)return false;
+ if(F.genre&&!t.genres.includes(F.genre))return false;
+ if(F.type&&t.type!==F.type)return false;
+ if(F.cert&&!certified(t))return false;
+ return true});
+ if(F.sort==="trending")list.sort((a,b)=>(b.critics+audience(b).total/10)-(a.critics+audience(a).total/10));
+ else if(F.sort==="newest")list.sort((a,b)=>b.release.localeCompare(a.release));
+ else if(F.sort==="critics")list.sort((a,b)=>b.critics-a.critics);
+ else if(F.sort==="audience")list.sort((a,b)=>audience(b).score-audience(a).score);
+ else if(F.sort==="az")list.sort((a,b)=>a.title.localeCompare(b.title));
+ return list}
+function home(){
+ const langs=[...new Set(TITLES.map(t=>t.language))].sort(), genres=[...new Set(TITLES.flatMap(t=>t.genres))].sort();
+ const trending=[...TITLES].sort((a,b)=>(b.critics+audience(b).total/10)-(a.critics+audience(a).total/10)).slice(0,8);
+ const fresh=[...TITLES].sort((a,b)=>b.release.localeCompare(a.release)).slice(0,8);
+ const list=filtered();
+ document.getElementById("app").innerHTML=`
+ <div class="hero"><h1>Sahi or Nahi? India decides.</h1><p>SahiNahi aggregates reviews of Indian films — Bollywood, Tamil, Telugu, Malayalam, Kannada, Bengali, Marathi — and OTT series. Every review is marked <b>Sahi</b> (fresh) or <b>Nahi</b> (rotten), and each title's score is the percentage of Sahi reviews.</p>
+ <div class="legend"><span><span class="dot" style="background:#2ecc71"></span>Sahi = fresh / positive</span><span><span class="dot" style="background:#e74c3c"></span>Nahi = rotten / negative</span><span>★ Certified Sahi = Critics ≥ ${CERT_CRITICS}% &amp; Audience ≥ ${CERT_AUD}%</span></div></div>
+ <h2 class="sec">🔥 Trending Now <small>most talked-about titles</small></h2><div class="rowscroll">${trending.map(card).join("")}</div>
+ <h2 class="sec">🆕 New Releases <small>latest first</small></h2><div class="rowscroll">${fresh.map(card).join("")}</div>
+ <h2 class="sec">🎬 Browse All Titles <small>${list.length} of ${TITLES.length} shown</small></h2>
+ <div class="filters">
+  <div><label>Search</label><input type="text" id="fq" value="${esc(F.q)}" placeholder="Title, actor, director…"></div>
+  <div><label>Language</label><select id="flang"><option value="">All languages</option>${langs.map(l=>`<option ${F.lang===l?"selected":""}>${l}</option>`).join("")}</select></div>
+  <div><label>Genre</label><select id="fgenre"><option value="">All genres</option>${genres.map(g=>`<option ${F.genre===g?"selected":""}>${g}</option>`).join("")}</select></div>
+  <div><label>Type</label><select id="ftype"><option value="">Movies & Series</option><option ${F.type==="Movie"?"selected":""}>Movie</option><option ${F.type==="Series"?"selected":""}>Series</option></select></div>
+  <div><label>Sort by</label><select id="fsort"><option value="trending" ${F.sort==="trending"?"selected":""}>Trending</option><option value="newest" ${F.sort==="newest"?"selected":""}>Newest</option><option value="critics" ${F.sort==="critics"?"selected":""}>Critics score</option><option value="audience" ${F.sort==="audience"?"selected":""}>Audience score</option><option value="az" ${F.sort==="az"?"selected":""}>A–Z</option></select></div>
+  <label class="chk"><input type="checkbox" id="fcert" ${F.cert?"checked":""}> ★ Certified Sahi only</label>
+  <button class="btn small ghost" style="color:var(--ink);border-color:var(--line)" onclick="resetF()">Reset</button>
+ </div>
+ ${list.length?`<div class="grid">${list.map(card).join("")}</div>`:'<div class="empty">No titles match your filters. Try clearing the search or choosing another language/genre.</div>'}`;
+ const bind=(id,ev,fn)=>{const el=document.getElementById(id);if(el)el.addEventListener(ev,fn)};
+ bind("fq","input",e=>{F.q=e.target.value;document.getElementById("hq").value=F.q;refreshGridOnly()});
+ bind("flang","change",e=>{F.lang=e.target.value;home()});
+ bind("fgenre","change",e=>{F.genre=e.target.value;home()});
+ bind("ftype","change",e=>{F.type=e.target.value;home()});
+ bind("fsort","change",e=>{F.sort=e.target.value;home()});
+ bind("fcert","change",e=>{F.cert=e.target.checked;home()});
+}
+function refreshGridOnly(){const list=filtered();const g=document.querySelector(".grid,.empty");if(!g){home();return}const wrap=document.createElement("div");wrap.innerHTML=list.length?`<div class="grid">${list.map(card).join("")}</div>`:'<div class="empty">No titles match your filters.</div>';g.replaceWith(wrap.firstChild);const s=document.querySelector("h2.sec small");const secs=document.querySelectorAll("h2.sec small");if(secs[2])secs[2].textContent=`${list.length} of ${TITLES.length} shown`}
+function resetF(){F={q:"",lang:"",genre:"",type:"",cert:false,sort:"trending"};document.getElementById("hq").value="";home()}
+function detail(id){
+ const t=TITLES.find(x=>x.id===id);if(!t){document.getElementById("app").innerHTML='<div class="empty">Title not found. <a class="back" href="#/">← Back home</a></div>';return}
+ const a=audience(t), me=session(), mine=me?(ratings()[t.id]||{})[me]:null;
+ const userReviews=Object.entries(ratings()[t.id]||{}).sort((x,y)=>y[1].ts-x[1].ts);
+ document.getElementById("app").innerHTML=`
+ <p><a class="back" href="#/">← Back to browse</a></p>
+ <div class="detail" style="margin-top:14px">
+  <div><div class="dposter" style="${posterStyle(t)}">${certified(t)?'<span class="badge-cert">★ CERTIFIED SAHI</span>':""}<div class="pt">${esc(t.title)}</div><div>${t.year} · ${esc(t.type)}</div></div>
+  <div class="panel"><h3>Details</h3><p style="margin-top:8px"><b>Language:</b> ${esc(t.language)}<br><b>Genres:</b> ${esc(t.genres.join(", "))}<br><b>Release date:</b> ${fmtDate(t.release)}<br><b>Runtime:</b> ${esc(t.runtime)}<br><b>Director:</b> ${esc(t.director)}<br><b>Cast:</b> ${esc(t.cast.join(", "))}</p></div></div>
+  <div><h1 style="font-size:34px">${esc(t.title)} <span style="color:var(--muted);font-size:22px">(${t.year})</span></h1>
+  <p style="margin-top:6px">${t.genres.map(g=>`<span class="pill">${esc(g)}</span>`).join("")}<span class="pill">${esc(t.language)}</span><span class="pill">${esc(t.type)}</span>${certified(t)?'<span class="pill" style="background:#fdf3d7;border-color:var(--gold);font-weight:800">★ Certified Sahi</span>':""}</p>
+  <p style="margin-top:12px;max-width:680px">${esc(t.synopsis)}</p>
+  <div class="bigscores">
+    <div class="bigscore"><span style="font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px">Critics Sahi</span><b class="${t.critics>=60?"sahi-c":"nahi-c"}">${t.critics}%</b><span>${t.critics>=60?"Sahi":"Nahi"} · critics panel</span><div class="bar"><i style="width:${t.critics}%"></i></div></div>
+    <div class="bigscore"><span style="font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px">Audience Sahi</span><b class="${a.score>=60?"sahi-c":"nahi-c"}">${a.score}%</b><span>${a.score>=60?"Sahi":"Nahi"} · ${a.sahi.toLocaleString("en-IN")} of ${a.total.toLocaleString("en-IN")} ratings</span><div class="bar"><i style="width:${a.score}%"></i></div></div>
+  </div>
+  <p class="meta">Certified Sahi requires Critics ≥ ${CERT_CRITICS}% and Audience ≥ ${CERT_AUD}%. This title ${certified(t)?"<b>meets</b> the bar ★":"does <b>not</b> currently meet the bar"}.</p>
+  <div class="panel"><h3>Rate this title</h3>
+   ${me?`<p class="meta">Signed in as <b>${esc(me)}</b>${mine?` — your current verdict: <span class="verdict ${mine.v}">${mine.v==="sahi"?"SAHI":"NAHI"}</span> (rating again updates it)`:""}</p>
+   <div class="ratebtns"><button class="btn green" id="rSahi">👍 Sahi</button><button class="btn red" id="rNahi">👎 Nahi</button></div>
+   <textarea id="rText" rows="3" maxlength="280" placeholder="Write a short review (optional, max 280 characters)…">${mine?esc(mine.text||""):""}</textarea>
+   <p style="margin-top:10px"><button class="btn" id="rSave">Save my rating</button></p><p class="ok" id="rMsg"></p>`
+   :`<p>You need an account to rate and review. <a class="back" href="#/login">Log in</a> or <a class="back" href="#/register">create a free account</a> — takes 10 seconds, stored only in your browser.</p>`}
+  </div>
+  <div class="panel"><h3>Critics' reviews</h3>${t.criticReviews.map(r=>`<div class="review"><span class="verdict ${r.v}">${r.v==="sahi"?"SAHI":"NAHI"}</span> <b>${esc(r.by)}</b><p style="margin-top:5px">“${esc(r.t)}”</p></div>`).join("")}</div>
+  <div class="panel"><h3>Audience reviews (${userReviews.length})</h3>${userReviews.length?userReviews.map(([u,r])=>`<div class="review"><span class="verdict ${r.v}">${r.v==="sahi"?"SAHI":"NAHI"}</span> <b>${esc(u)}</b> <span class="meta">${new Date(r.ts).toLocaleDateString("en-IN")}</span>${r.text?`<p style="margin-top:5px">${esc(r.text)}</p>`:""}</div>`).join(""):'<p class="meta">No audience reviews yet — be the first to rate this title.</p>'}</div>
+  </div></div>`;
+ if(me){let pick=mine?mine.v:null;const mark=()=>{document.getElementById("rSahi").style.outline=pick==="sahi"?"3px solid #0d4d2a":"";document.getElementById("rNahi").style.outline=pick==="nahi"?"3px solid #6e1a12":""};mark();
+ document.getElementById("rSahi").onclick=()=>{pick="sahi";mark()};
+ document.getElementById("rNahi").onclick=()=>{pick="nahi";mark()};
+ document.getElementById("rSave").onclick=()=>{if(!pick){document.getElementById("rMsg").textContent="Pick Sahi or Nahi first.";document.getElementById("rMsg").className="err";return}const all=ratings();all[t.id]=all[t.id]||{};all[t.id][me]={v:pick,text:document.getElementById("rText").value.trim(),ts:Date.now()};LS.set("sahinahi_ratings",all);detail(t.id);window.scrollTo({top:0,behavior:"smooth"})}}
+}
+function authView(mode){
+ document.getElementById("app").innerHTML=`<div class="formbox"><h2>${mode==="register"?"Create your SahiNahi account":"Log in to SahiNahi"}</h2>
+ <label>Username</label><input type="text" id="au" autocomplete="username" placeholder="e.g. filmyfan42">
+ <label>Password</label><input type="password" id="ap" autocomplete="${mode==="register"?"new-password":"current-password"}" placeholder="At least 4 characters">
+ <p style="margin-top:16px"><button class="btn" id="aGo" style="width:100%">${mode==="register"?"Create account":"Log in"}</button></p><p class="err" id="aErr"></p>
+ <p class="meta" style="margin-top:10px">${mode==="register"?'Already have an account? <a class="back" href="#/login">Log in</a>':'New here? <a class="back" href="#/register">Create an account</a>'}<br>Demo accounts live only in this browser (localStorage) — never use a real password.</p></div>`;
+ document.getElementById("aGo").onclick=()=>{
+  const u=document.getElementById("au").value.trim(),p=document.getElementById("ap").value,err=document.getElementById("aErr");
+  if(u.length<3){err.textContent="Username must be at least 3 characters.";return}
+  if(p.length<4){err.textContent="Password must be at least 4 characters.";return}
+  const all=users();
+  if(mode==="register"){if(all[u]){err.textContent="That username is taken — log in instead.";return}all[u]={p,created:Date.now()};LS.set("sahinahi_users",all)}
+  else{if(!all[u]||all[u].p!==p){err.textContent="Wrong username or password.";return}}
+  LS.set("sahinahi_session",u);renderAuth();location.hash="#/";};
+}
+function renderAuth(){const me=session();document.getElementById("authArea").innerHTML=me?`<span style="font-size:14px">👋 <b>${esc(me)}</b></span><button class="btn ghost small" onclick="logout()">Log out</button>`:`<a class="btn ghost small" href="#/login">Log in</a><a class="btn small" href="#/register">Sign up</a>`}
+function logout(){LS.set("sahinahi_session",null);renderAuth();route()}
+function route(){const h=location.hash||"#/";renderAuth();
+ if(h.startsWith("#/title/"))detail(decodeURIComponent(h.slice(8)));
+ else if(h==="#/login")authView("login");
+ else if(h==="#/register")authView("register");
+ else home();
+ window.scrollTo(0,0)}
+document.getElementById("hq").addEventListener("input",e=>{F.q=e.target.value;if(!(location.hash||"#/").startsWith("#/title")&&location.hash!=="#/login"&&location.hash!=="#/register"){const fq=document.getElementById("fq");if(fq){fq.value=F.q;refreshGridOnly()}else home()}else{location.hash="#/";setTimeout(()=>{const fq=document.getElementById("fq");if(fq)fq.value=F.q},50)}});
+window.addEventListener("hashchange",route);
+route();
+</script>
+</body>
+</html>
